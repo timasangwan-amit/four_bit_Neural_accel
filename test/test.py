@@ -23,6 +23,7 @@ async def test_project(dut):
     dut.rst_n.value = 1
 
     dut._log.info("Test 1: After reset, output should be 0")
+    # Hold IDLE (op_code=00) for one cycle and check
     await ClockCycles(dut.clk, 1)
     assert dut.uo_out.value == 0, f"Expected 0 after reset, got {dut.uo_out.value}"
 
@@ -46,7 +47,8 @@ async def test_project(dut):
     # shift_val = 0 => ui_in[2:0] = 0
     dut.ui_in.value = 0b11000000  # op_code=11 (ACTIVATE), shift_val=0
     dut.uio_in.value = 0
-    await ClockCycles(dut.clk, 1)
+    # Wait 2 clock cycles: 1 to latch ACTIVATE, 1 to read result
+    await ClockCycles(dut.clk, 2)
 
     # uo_out = {4'b0000, out_buffer} = {4'b0000, 4'd6} = 8'b00000110 = 6
     assert dut.uo_out.value == 6, f"Expected 6 after MAC(3,2) + ACTIVATE(shift=0), got {dut.uo_out.value}"
@@ -67,7 +69,8 @@ async def test_project(dut):
     # ACTIVATE shift_val=0: ReLU(-4) = 0
     dut.ui_in.value = 0b11000000  # ACTIVATE, shift_val=0
     dut.uio_in.value = 0
-    await ClockCycles(dut.clk, 1)
+    # Wait 2 clock cycles: 1 to latch ACTIVATE, 1 to read result
+    await ClockCycles(dut.clk, 2)
 
     assert dut.uo_out.value == 0, f"Expected 0 for ReLU of negative value, got {dut.uo_out.value}"
     dut._log.info(f"Test 5 passed: ReLU clamped to 0 as expected")
