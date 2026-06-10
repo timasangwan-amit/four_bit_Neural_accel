@@ -28,7 +28,7 @@ module tb ();
 `endif
 
   // Replace tt_um_example with your module name:
-  four_bit_nn_accel user_project (
+  tt_um_four_bit_nn_accel user_project (
 
       // Include power ports for the Gate Level test:
 `ifdef GL_TEST
